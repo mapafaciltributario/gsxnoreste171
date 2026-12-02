@@ -1,9 +1,9 @@
-# Lumen — Vercel, Turso e Instagram
+# Lumen Instagram Studio
 
-# Migração inicial Vercel
-Deploy: Framework Other, build npm run build, output public. A interface é preservada. Login individual em /auth/login, configure ADMIN_PASSWORD forte e SESSION_SECRET aleatório. Configure TURSO_DATABASE_URL e TURSO_AUTH_TOKEN e execute drizzle/0000_lumen.sql no banco novo. Configure as chaves Instagram e callback HTTPS /auth/instagram/callback. Configure TOKEN_ENCRYPTION_KEY (32 bytes em base64), MEDIA_SIGNING_SECRET, CRON_SECRET. OPENAI_API_KEY é opcional e tem cobrança própria. O agendador externo deve chamar /api/jobs/tick com Authorization: Bearer CRON_SECRET a cada minuto; não foi configurado automaticamente. Upload limitado a 4 MiB pelo limite de requisição da Vercel; Blob público só funciona com ALLOW_PUBLIC_MEDIA=true, não use para vídeos confidenciais. A migração não foi validada em ambiente Vercel real. O projeto é de usuário único. Não há migração de dados existentes. Não exponha segredos no GitHub.
+`web/app.js` contém a interface original; `web/studio.js` integra menu mobile, sincronização, sequência e detalhes/comentários. O build combina esses arquivos e empacota `web/blob-client.js` como asset local. A identidade visual e o modo claro/escuro existentes são mantidos; animações respeitam `prefers-reduced-motion`.
 
+`api/handler.js` adapta sessões HTTP, Turso e Blob ao backend. `api/blob-upload.js` autoriza uploads diretos e confirma metadados. `worker/index.js` preserva OAuth, entrega assinada, publicações individuais e o agendador; `worker/studio.js` trata cache persistido, APIs de detalhes/comentários e lotes atômicos. Apesar do nome histórico worker, o runtime de produção é a função Vercel. Os arquivos legados de outros ambientes não são usados pelo build Vercel.
 
-Diagnóstico: abra Configurações e clique em Testar integrações agora. Cada serviço tem resultado independente.
+A migração `0001_studio.sql` acrescenta cache com lease e backoff, autorização de recursos, reservas de upload, orçamento da API e a opção de compartilhar no feed. Nenhum banco ou serviço de fila adicional foi introduzido. Os testes usam SQLite em memória com a mesma SQL do adaptador Turso e mocks explícitos dos serviços externos; esses mocks não fazem parte da interface de produção.
 
-Referências: https://docs.turso.tech/sdk/ts/reference e https://vercel.com/docs/storage/vercel-blob
+Consulte VERCEL.md para ativação e limites de validação.
